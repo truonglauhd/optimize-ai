@@ -1,0 +1,233 @@
+# Student Management System
+
+## Overview
+
+Xây dựng REST API quản lý học viên bằng Spring Boot. Hệ thống cho phép lưu trữ thông tin học viên, môn học và lớp học, đồng thời hỗ trợ tạo mới học viên và truy xuất danh sách học viên.
+
+---
+
+## Technical Requirements
+
+### Database
+
+Thiết kế cơ sở dữ liệu gồm 3 bảng:
+
+#### Student
+
+Lưu trữ thông tin học viên.
+
+| Field        | Type    | Description                 |
+| ------------ | ------- | --------------------------- |
+| id           | INT     | Primary key, auto increment |
+| name         | VARCHAR | Tên học viên                |
+| email        | VARCHAR | Email học viên              |
+| phone_number | VARCHAR | Số điện thoại               |
+| birth_date   | DATE    | Ngày sinh                   |
+| created_at   | DATE    | Thời gian tạo               |
+| updated_at   | DATE    | Thời gian cập nhật          |
+
+#### Subject
+
+Lưu trữ thông tin môn học.
+
+| Field      | Type    | Description                 |
+| ---------- | ------- | --------------------------- |
+| id         | INT     | Primary key, auto increment |
+| name       | VARCHAR | Tên môn học                 |
+| created_at | DATE    | Thời gian tạo               |
+| updated_at | DATE    | Thời gian cập nhật          |
+
+#### Class
+
+Lưu trữ thông tin lớp học.
+
+| Field      | Type    | Description                 |
+| ---------- | ------- | --------------------------- |
+| id         | INT     | Primary key, auto increment |
+| name       | VARCHAR | Tên lớp                     |
+| subject_id | INT     | Tham chiếu tới Subject      |
+| start_date | DATE    | Ngày bắt đầu                |
+| end_date   | DATE    | Ngày kết thúc               |
+| created_at | DATE    | Thời gian tạo               |
+| updated_at | DATE    | Thời gian cập nhật          |
+
+Quan hệ dữ liệu:
+
+* Một Subject có thể thuộc nhiều Class.
+* Một Class thuộc một Subject.
+* Một Student thuộc một Class.
+
+---
+
+## Application Requirements
+
+### Technology Stack
+
+* Java 17+
+* Spring Boot
+* Spring Data JPA
+* MySQL
+* MapStruct
+* Maven
+* Jakarta Validation
+
+---
+
+### Project Structure
+
+Áp dụng kiến trúc phân tầng (Layered Architecture):
+
+* controller
+* service
+* service.impl
+* repository
+* entity
+* dto.request
+* dto.response
+* mapper
+* exception
+
+---
+
+### Repository Layer
+
+Triển khai các repository sử dụng Spring Data JPA:
+
+* StudentRepository
+* ClassRepository
+* SubjectRepository
+
+---
+
+### Service Layer
+
+Xây dựng interface và implementation tương ứng:
+
+* StudentService
+* StudentServiceImpl
+* ClassService
+* ClassServiceImpl
+* SubjectService
+* SubjectServiceImpl
+
+Business logic không được xử lý trực tiếp trong Controller.
+
+---
+
+### DTO
+
+#### StudentCreateRequestDTO
+
+Thông tin đầu vào khi tạo học viên:
+
+* name
+* email
+* phoneNumber
+* birthDate
+* classId
+* subjectId
+
+#### StudentResponseDTO
+
+Thông tin trả về cho client:
+
+* name
+* email
+* phoneNumber
+* birthDate
+* className
+* classStartDate
+
+Không trả trực tiếp Entity ra API.
+
+---
+
+### Mapper
+
+Sử dụng MapStruct để chuyển đổi dữ liệu giữa Entity và DTO.
+
+#### StudentMapper
+
+Các chức năng yêu cầu:
+
+* convert Student -> StudentResponseDTO
+* convert StudentCreateRequestDTO -> Student
+
+---
+
+### REST APIs
+
+#### Get Student List
+
+Endpoint:
+
+GET /api/students
+
+Response:
+
+* HTTP 200
+* Danh sách StudentResponseDTO
+
+---
+
+#### Create Student
+
+Endpoint:
+
+POST /api/students
+
+Request Body:
+
+StudentCreateRequestDTO
+
+Response:
+
+* HTTP 201 Created
+* Message: "Added student successfully"
+
+---
+
+### Validation
+
+Áp dụng Bean Validation:
+
+* name: không được để trống
+* email: đúng định dạng email
+* phoneNumber: không được để trống
+* birthDate: bắt buộc nhập
+
+---
+
+### Global Exception Handling
+
+Triển khai xử lý lỗi tập trung:
+
+* Exception
+* MethodArgumentNotValidException
+* ConstraintViolationException
+
+Response lỗi nên thống nhất format JSON.
+
+Ví dụ:
+
+{
+"timestamp": "2026-06-04T10:00:00",
+"status": 400,
+"message": "Validation failed"
+}
+
+---
+
+## Acceptance Criteria
+
+Hoàn thành khi đáp ứng các yêu cầu sau:
+
+* Database được tạo thành công bằng SQL script.
+* Project khởi động thành công.
+* API tạo học viên hoạt động đúng.
+* API lấy danh sách học viên hoạt động đúng.
+* Validation hoạt động đúng.
+* Exception được xử lý tập trung.
+* Sử dụng DTO và MapStruct.
+* Tuân thủ kiến trúc phân tầng.
+* Code có thể build và chạy bằng Maven.
